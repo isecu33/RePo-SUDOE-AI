@@ -379,8 +379,8 @@ def chat_message(request):
                 error_message=str(e),
                 processing_time_ms=int((time.time() - start_time) * 1000),
             )
-        except:  # noqa: E722
-            logger.error("No se pudo guardar el error en MolecularQuery")
+        except Exception:
+            logger.exception("No se pudo guardar el error en MolecularQuery")
 
         return JsonResponse(
             {
