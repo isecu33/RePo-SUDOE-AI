@@ -732,7 +732,7 @@ class QueryHandler:
                 f"Validación PDB: ATOMS={has_atoms}, HEADER={has_header}, END={has_end}"
             )
             print(
-                f"Total líneas: {len(lines)}, Primeras líneas: {[l[:10] for l in lines[:3] if l.strip()]}"
+                f"Total líneas: {len(lines)}, Primeras líneas: {[ln[:10] for ln in lines[:3] if ln.strip()]}"
             )
 
             return True  # Aceptar si llegamos hasta aquí

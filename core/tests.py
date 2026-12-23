@@ -1,8 +1,10 @@
 import tempfile
+from datetime import timedelta
 from pathlib import Path
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.utils import timezone
 
 from core.models import MolecularQuery, ProteinDatabase, StructureCache
 from core.services.visualizer_file_manager import VisualizerFileManager
@@ -124,11 +126,18 @@ class MolecularQueryModelTests(TestCase):
 
     def test_query_ordering(self):
         """Test queries are ordered by creation date (newest first)"""
-        query1 = MolecularQuery.objects.create(  # noqa: F841
-            user=self.user, query_type="general", original_query="Query 1"
+        now = timezone.now()
+        MolecularQuery.objects.create(
+            user=self.user,
+            query_type="general",
+            original_query="Query 1",
+            created_at=now - timedelta(seconds=10),
         )
         query2 = MolecularQuery.objects.create(
-            user=self.user, query_type="general", original_query="Query 2"
+            user=self.user,
+            query_type="general",
+            original_query="Query 2",
+            created_at=now,
         )
 
         queries = MolecularQuery.objects.all()
