@@ -4,319 +4,259 @@
 
 ![CI](https://github.com/isecu33/RePo-SUDOE-AI/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
-![Django](https://img.shields.io/badge/Django-4.2-092E20?logo=django&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?logo=typescript&logoColor=white)
-![Tailwind](https://img.shields.io/badge/Tailwind_CSS-3.0-06B6D4?logo=tailwindcss&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
+![Django](https://img.shields.io/badge/Django-5.1+-092E20?logo=django&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)
 
-**Plataforma web de docking molecular asistida por IA**  
-*Web platform for AI-assisted molecular docking*
+**Plataforma web para docking molecular a partir de lenguaje natural**
+*Web platform for molecular docking driven by natural language*
 
-[English](#english) · [Español](#español)
+[Español](#español) · [English](#english)
 
 </div>
 
 ---
 
-## Screenshots
+## Capturas / Screenshots
 
-| Login | Chat AI |
-|-------|---------|
+| Login | Chat |
+|-------|------|
 | ![Login](docs/login-page.png) | ![Chat UI](docs/chat-ui.png) |
 
-| Solicitud de docking por chat | Modo manual — parámetros |
-|-------------------------------|--------------------------|
+| Solicitud de docking por chat | Modo manual |
+|-------------------------------|-------------|
 | ![Chat docking](docs/chat-message.png) | ![Manual mode](docs/manual-mode-1.png) |
 
-| Resultados — visualización 3D |
-|-------------------------------|
+| Resultados — visor 3D |
+|-----------------------|
 | ![Output 3D](docs/output.png) |
 
 ---
 
 <a name="español"></a>
-## 🇪🇸 Español
+## Español
 
-### ¿Qué es RePo-SUDOE-AI?
+### Qué es
 
-RePo-SUDOE-AI es una plataforma web que permite realizar experimentos de **docking molecular** (acoplamiento proteína-ligando) de forma accesible, integrando el motor [AutoDock Vina](https://vina.scripps.edu/) con modelos de inteligencia artificial para facilitar la interpretación de resultados.
+RePo-SUDOE-AI es una plataforma web que permite lanzar experimentos de **docking molecular** (predicción de la unión proteína–ligando) desde el navegador, sin instalar software especializado ni preparar ficheros a mano. Está orientada al **reposicionamiento de fármacos** y nace de la necesidad de hacer accesible el docking a investigadores biomédicos de la colaboración SUDOE.
 
-Desarrollado como Trabajo de Fin de Grado (TFG) en el marco del proyecto SUDOE, el sistema permite a investigadores y estudiantes:
+Es el Trabajo de Fin de Grado *"Development of an automated system for molecular docking from natural language using OpenAI API"* (Grao en Enxeñaría Informática, Universidade da Coruña, febrero de 2026).
 
-- Subir ficheros de receptor (proteína) y ligando en formato `.pdbqt`
-- Ejecutar simulaciones de docking molecular con AutoDock Vina (aislado en Docker)
-- Consultar los resultados vía chat con un asistente de IA (OpenAI, Anthropic, Google o Ollama local)
-- Visualizar las estructuras moleculares en 3D en el navegador
+> **Versión 2.** El repositorio contiene además una modernización posterior a la memoria del TFG (multi-proveedor de IA, jobs asíncronos, WebSockets, Ollama, CI). Esas partes se marcan como **v2** más abajo; no forman parte de lo descrito y evaluado en la memoria.
 
-### Stack tecnológico
+### Funcionalidades
+
+**Modo conversacional (chat)**
+- El usuario escribe en lenguaje natural (p. ej. *"Haz docking entre Abemaciclib y A2M"*) o hace preguntas informativas sobre genes, proteínas y fármacos.
+- Clasificación de intención en varias etapas: docking vs. consulta informativa → extracción de fármaco y gen con salida JSON estructurada → validación contra la base de datos local con coincidencia difusa (umbral del 70 %) → confirmación de parámetros → selección de estructura cuando hay varias disponibles.
+- Descarga automática de estructuras desde **RCSB Protein Data Bank**, con caché en base de datos y en disco.
+- Generación de ligandos 3D a partir de SMILES con **RDKit** (ETKDG + optimización UFF), con saneado y validación química.
+- Caja de docking calculada automáticamente para envolver todo el receptor.
+
+**Modo manual (usuarios avanzados)**
+- Subida de ficheros propios con arrastrar y soltar, validación en cliente y servidor, tamaño máximo de 50 MB.
+- Receptor: `.pdbqt`, `.pdb`, `.ent`, `.xyz`, `.pqr`, `.mcif`, `.mmcif`. Ligando: `.pdbqt`, `.sdf`, `.sd`, `.mol`, `.mol2`, `.mdl`, `.pdb`, `.smi`/`.smiles`, `.can`, `.xyz` (ver `REPO_SUDOE_AI_SETTINGS["ALLOWED_FORMATS"]` en `config/settings.py`).
+- Control de los parámetros de AutoDock Vina: centro y tamaño de la caja, `exhaustiveness` (por defecto 8), `num_modes` (9), `energy_range` (3 kcal/mol), CPUs y semilla.
+- Previsualización 3D de receptor y ligando antes de lanzar el experimento.
+
+**Resultados y visualización**
+- Ejecución de **AutoDock Vina** en un contenedor Docker efímero por experimento (imagen `cafernandezlo/dock-tools:v1.0`, configurable con `VINA_DOCKER_IMAGE`), con límites de CPU, memoria y tiempo.
+- Parseo del log de Vina: afinidad (kcal/mol) y RMSD por pose.
+- Visor **3Dmol.js**: proteína en *cartoon* con espectro de color, ligando en *sticks* con carbonos verdes, cambio entre poses y recarga de experimentos anteriores.
+- Descarga de ficheros de entrada y salida (poses, logs).
+
+**Cuentas y plataforma**
+- Registro con verificación por email y **aprobación manual por un administrador** (limita el uso de APIs de pago).
+- Historial de chats por usuario.
+- Interfaz en **español e inglés** (Django i18n) y modo claro/oscuro.
+
+**Añadido en v2 (posterior a la memoria)**
+- Proveedor de IA configurable por usuario — OpenAI, Anthropic, Google Gemini u **Ollama** (local, sin coste) — con la API key cifrada en base de datos (`/accounts/settings/`).
+- Los dockings lanzados desde el chat se ejecutan como **jobs de Celery** (broker Redis).
+- Progreso de los jobs por **WebSocket** (Django Channels + Daphne), con *polling* como respaldo.
+- CI en GitHub Actions: flake8, black, isort, `manage.py test`, ESLint y type-check de TypeScript.
+
+### Arquitectura
 
 | Capa | Tecnología |
-|------|-----------|
-| Backend | Python 3.11 + Django 4.2 |
-| Frontend | TypeScript 5 + Vite + Tailwind CSS |
-| Base de datos | PostgreSQL 15 |
-| Motor de docking | AutoDock Vina 1.2.x (via Docker) |
-| IA | OpenAI / Anthropic / Google Gemini / Ollama |
-| Infraestructura | Docker + Docker Compose |
-| Servidor ASGI | Daphne (producción) / Django runserver (desarrollo) |
+|------|------------|
+| Presentación | Plantillas Django + TypeScript 5 (Vite 5, Tailwind CSS 3), 3Dmol.js |
+| Aplicación | Python 3.11, Django ≥ 5.1, Django REST Framework, servido con Daphne (ASGI) |
+| Datos | PostgreSQL 15; bases de datos de fármacos y genes en Excel (`core/data/`) |
+| Cómputo | AutoDock Vina + RDKit + OpenBabel dentro de un contenedor Docker por job |
+| Asíncrono (v2) | Celery + Redis 7, Django Channels |
+| IA | OpenAI (versión del TFG); Anthropic, Google y Ollama en v2 |
 
-### Requisitos del sistema
+La lógica de negocio vive en servicios de `core/services/` (`query_handler.py` para el procesamiento de lenguaje natural, `vina_service.py` y `docker_runner.py` para el docking, `molecular_utils.py` para el procesado de estructuras, `ai_provider.py` para la abstracción de proveedores de IA); las vistas de Django hacen de controladores finos.
 
-- Python 3.11+
-- Node.js 20+ y npm
-- Docker Engine 24+ y Docker Compose v2
-- PostgreSQL 15+ (o usar el servicio Docker del compose)
-- 4 GB de RAM mínimo (8 GB recomendado si se usa Ollama)
+### Requisitos
 
-### Instalación
+- Docker Engine con Docker Compose v2 (el backend lanza contenedores de Vina, así que Docker es obligatorio también en desarrollo)
+- Node.js 20 y npm (para compilar el frontend)
+- Git
+- Hardware: 4 GB de RAM (8 GB recomendados, más si usas Ollama), 2 núcleos (4 recomendados), 10 GB de disco
 
-#### Con Docker (recomendado)
+### Puesta en marcha con Docker Compose
 
 ```bash
-# 1. Clonar el repositorio
 git clone https://github.com/isecu33/RePo-SUDOE-AI.git
 cd RePo-SUDOE-AI
 
-# 2. Configurar variables de entorno
+# 1. Variables de entorno
 cp .env.example .env
-# Editar .env con tu editor favorito y añadir tu API key
+#    Edita al menos: SECRET_KEY, FIELD_ENCRYPTION_KEY, DB_PASSWORD
+#    y, si quieres una clave global de respaldo, OPENAI_API_KEY
 
-# 3. Construir el frontend
+# 2. Compilar el frontend (genera frontend/static/frontend/dist)
 cd frontend && npm install && npm run build && cd ..
 
-# 4. Levantar todos los servicios
-docker compose up -d
+# 3. Descargar la imagen de docking
+docker pull cafernandezlo/dock-tools:v1.0
 
-# 5. Aplicar migraciones y crear superusuario
-docker compose exec web python manage.py migrate
+# 4. Levantar los servicios (db, redis, web, celery_worker, ollama)
+docker compose up -d --build
+
+# 5. Crear un superusuario
 docker compose exec web python manage.py createsuperuser
 ```
 
-La aplicación estará disponible en `http://localhost:8000`.
+La aplicación queda en `http://localhost:8000`. El contenedor `web` aplica las migraciones y `collectstatic` al arrancar. Para añadir Nginx como proxy inverso: `docker compose --profile production up -d`.
 
-#### Sin Docker (desarrollo local)
-
-```bash
-# 1. Clonar e instalar dependencias Python
-git clone https://github.com/isecu33/RePo-SUDOE-AI.git
-cd RePo-SUDOE-AI
-python -m venv venv
-source venv/bin/activate          # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-
-# 2. Instalar dependencias frontend
-cd frontend && npm install && cd ..
-
-# 3. Configurar entorno
-cp .env.example .env
-# Editar .env — necesitas PostgreSQL local o cambiar DB_ENGINE a sqlite
-
-# 4. Migraciones
-python manage.py migrate
-python manage.py createsuperuser
-
-# 5. Arrancar el frontend en modo watch
-cd frontend && npm run dev &
-
-# 6. Arrancar Django
-python manage.py runserver
-```
+Los usuarios nuevos se registran, verifican su email y esperan aprobación; el administrador aprueba las cuentas desde `/admin/` o desde `/accounts/admin-dashboard/`.
 
 ### Configuración
 
-Copia `.env.example` a `.env` y ajusta los valores:
+Todas las variables están documentadas en [`.env.example`](.env.example). Las principales:
+
+| Variable | Uso |
+|----------|-----|
+| `SECRET_KEY` | Clave de Django |
+| `FIELD_ENCRYPTION_KEY` | Cifrado de las API keys de usuario. Si cambia, las claves guardadas dejan de poder leerse |
+| `DB_*` | Conexión a PostgreSQL |
+| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY` | Claves globales de respaldo cuando el usuario no ha configurado la suya |
+| `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | IA local |
+| `VINA_DOCKER_IMAGE`, `VINA_CPU_QUOTA`, `VINA_MEM_LIMIT`, `VINA_TIMEOUT_SECONDS`, `VINA_MAX_PARALLEL_JOBS` | Ejecución de Vina |
+| `REDIS_URL`, `REDIS_CHANNELS_URL` | Celery y Channels |
+| `EMAIL_*` | Envío de emails de verificación y avisos al administrador |
+
+### IA local con Ollama (v2, opcional)
 
 ```bash
-cp .env.example .env
+docker compose up -d ollama
+docker exec repo-sudoe-ollama ollama pull llama3.1:8b
 ```
 
-Los campos obligatorios son:
-- `SECRET_KEY` — clave secreta de Django (genera una con `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`)
-- `DB_*` — credenciales de la base de datos
-- `OPENAI_API_KEY` (o la clave del proveedor que uses)
+Después, en `/accounts/settings/`, elige `ollama` como proveedor (no requiere API key). Si ejecutas `web`/`celery_worker` fuera de Docker, pon `OLLAMA_BASE_URL=http://localhost:11434` en `.env`.
 
-Consulta `.env.example` para la documentación completa de cada variable.
+### Desarrollo sin contenedores para Django
 
-
-### Ollama (IA local, opcional)
-
-El proyecto incluye un servicio Docker `ollama` (`docker-compose.yml`) que permite usar modelos de IA locales, sin API key ni coste por uso.
-
-1. Levanta el servicio (incluido en `docker compose up`):
-   ```bash
-   docker compose up -d ollama
-   ```
-2. Descarga un modelo (solo la primera vez; se almacena en el volumen `ollama_models`):
-   ```bash
-   docker exec repo-sudoe-ollama ollama pull llama3.1:8b
-   ```
-3. En tu perfil de usuario (`/accounts/profile/` o equivalente), selecciona `ollama` como proveedor de IA — no se requiere API key.
-4. Si ejecutas el backend (`web`/`celery_worker`) FUERA de Docker (entorno de desarrollo nativo), cambia `OLLAMA_BASE_URL` en tu `.env` a `http://localhost:11434`.
-
-Modelos recomendados:
-
-| Modelo | Tamaño aprox. | Calidad | Velocidad | Uso recomendado |
-|--------|--------------|---------|-----------|------------------|
-| `llama3.2:3b` | ~2 GB | ★★★☆☆ | Muy rápida | Desarrollo / pruebas |
-| `llama3.1:8b` | ~5 GB | ★★★★☆ | Rápida | Uso general (por defecto) |
-| `qwen2.5:7b` | ~5 GB | ★★★★☆ | Rápida | Análisis científico |
-| `mistral:7b` | ~4 GB | ★★★★☆ | Rápida | Código + análisis |
-| `llama3.1:70b` | ~40 GB | ★★★★★ | Lenta (requiere GPU) | Producción con GPU |
-
-Para usar un modelo distinto al de por defecto, descárgalo con `docker exec repo-sudoe-ollama ollama pull <modelo>` y configúralo como `OLLAMA_MODEL` en `.env` (o por usuario, en su perfil — campo `ai_model`).
-
-### Ejecución en desarrollo
+Necesitas PostgreSQL y Redis accesibles (puedes levantar solo esos: `docker compose up -d db redis`) y Docker en marcha para los jobs de Vina. Ajusta `DB_HOST`, `REDIS_URL` y `REDIS_CHANNELS_URL` en `.env` para apuntar a `localhost`.
 
 ```bash
-# Backend
-python manage.py runserver
+python -m venv venv
+source venv/bin/activate              # Windows: venv\Scripts\activate
+pip install -r requirements-dev.txt
+python manage.py migrate
+python manage.py createsuperuser
 
-# Frontend (en otra terminal)
-cd frontend && npm run dev
-
-# (Opcional) Celery worker para jobs asíncronos
-celery -A config worker --loglevel=info
+python manage.py runserver            # terminal 1
+cd frontend && npm run dev            # terminal 2
+celery -A config worker -l info       # terminal 3 (jobs de docking del chat)
 ```
 
-### Build de producción
+### Tests
 
 ```bash
-# Build del frontend
-cd frontend && npm run build && cd ..
-
-# Levantar con Docker Compose (modo producción)
-docker compose --profile production up -d
+python manage.py test
 ```
+
+Según la memoria del TFG, la versión evaluada contaba con 33 tests unitarios (Django `TestCase`), con una cobertura del 87–93 % en modelos, 93 % en autenticación y 100 % en el parseo de PDBQT. Las integraciones con GPT-4 y Docker se validaron con pruebas de integración y de aceptación. Por ejemplo, el docking automático del receptor 7LXT con Abemaciclib produjo 9 poses con una mejor afinidad de −8,3 kcal/mol.
 
 ### Estructura del proyecto
 
 ```
 RePo-SUDOE-AI/
-├── accounts/              # App Django: autenticación y gestión de usuarios
-│   ├── models.py          # CustomUser, perfil y gestión de acceso
-│   ├── views.py           # Login, registro, aprobación de cuentas
-│   ├── forms.py           # Formularios de registro y configuración
-│   ├── middleware.py      # Control de acceso por estado de cuenta
-│   ├── templates/         # Templates: login, registro, emails de notificación
-│   └── migrations/
-├── config/                # Configuración central de Django
-│   ├── settings.py        # Settings (DB, i18n, email, IA, Vina)
-│   ├── urls.py            # URLs raíz
-│   ├── wsgi.py
-│   └── asgi.py
-├── core/                  # App Django: lógica de negocio principal
-│   ├── models.py          # Experimentos, resultados de docking
-│   ├── views.py           # API endpoints (docking, chat, resultados)
-│   ├── urls.py
-│   ├── data/
-│   │   ├── drugs/         # Base de datos de fármacos (xlsx)
-│   │   └── genes/         # Base de datos de genes y estructuras (xlsx)
-│   └── services/
-│       ├── vina_service.py          # Integración con AutoDock Vina (Docker)
-│       ├── query_handler.py         # Procesamiento de queries de chat con IA
-│       ├── molecular_utils.py       # Utilidades de preprocesado molecular
-│       └── visualizer_file_manager.py # Gestión de ficheros para el visualizador 3D
-├── frontend/              # App Django: templates + TypeScript
-│   ├── src/               # Código fuente TypeScript (compilado con Vite)
-│   │   ├── main.ts        # Punto de entrada
-│   │   ├── chat.ts        # Módulo de chat con IA
-│   │   ├── docking.ts     # Módulo de docking
-│   │   ├── event_bus.ts   # Bus de eventos tipado
-│   │   └── types/         # Interfaces TypeScript
-│   ├── static/frontend/
-│   │   ├── js/            # Módulos JS (config, chat, docking, navigation…)
-│   │   ├── css/           # Estilos compilados
-│   │   └── img/           # Imágenes y logos de instituciones
-│   └── templates/frontend/
-│       ├── index.html     # Interfaz principal (chat + docking)
-│       └── 3Dvizualiser.html # Visualizador 3D embebido
-├── input/                 # Estructuras de receptores (PDB) y ligandos (SDF) de muestra
-├── locale/                # Traducciones i18n (EN/ES)
-├── docs/                  # Screenshots y documentación visual
-├── .env.example           # Plantilla de variables de entorno
-├── .gitignore
-├── CONTRIBUTING.md
-├── ROADMAP.md             # Plan de desarrollo por fases
-├── docker-compose.yml
-├── Dockerfile
-├── nginx.conf
-├── gunicorn.conf.py
-└── requirements.txt
+├── accounts/        # Registro, verificación por email, aprobación, perfil y ajustes de IA
+├── config/          # settings, urls, asgi/wsgi, celery
+├── core/
+│   ├── data/        # drug_db.xlsx, genes_db.xlsx, gene_structures_db.xlsx
+│   ├── services/    # query_handler, vina_service, docker_runner, molecular_utils, ai_provider…
+│   ├── tasks.py     # Tarea Celery run_docking_job (v2)
+│   └── consumers.py # Consumer WebSocket de progreso (v2)
+├── frontend/
+│   ├── src/         # TypeScript (chat, docking, visor embebido, servicios de polling/WebSocket)
+│   ├── static/      # CSS, imágenes y build de Vite (dist/)
+│   └── templates/   # index.html y visor 3D
+├── input/           # Estructuras de ejemplo (PDB/SDF)
+├── locale/          # Traducciones EN/ES
+├── agent_plans/     # Planes de implementación de la v2
+├── docs/            # Capturas y notas de desarrollo (docs/archive/)
+├── docker-compose.yml, Dockerfile, nginx.conf, gunicorn.conf.py
+└── ROADMAP.md
 ```
+
+### Limitaciones conocidas
+
+- El receptor se trata como rígido (sin docking flexible).
+- El docking se limita a *blind docking* (todo el receptor) o a una caja definida por el usuario.
+- Los resultados son predicciones computacionales y deben validarse experimentalmente.
 
 ### Contribuir
 
-¡Las contribuciones son bienvenidas! Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para el proceso de Pull Request, convenciones de código y cómo configurar el entorno de desarrollo.
+Consulta [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Licencia
 
-Distribuido bajo la licencia [Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE).
 
 ### Créditos
 
-- **Autor**: Iker Esguay — TFG Ingeniería Informática
-- **Tutores**: Proyecto SUDOE-AI, Universidad
-- **Motor de docking**: [AutoDock Vina](https://vina.scripps.edu/) — Scripps Research Institute
-- **Imagen Docker Vina**: [cafernandezlo/dock-tools](https://hub.docker.com/r/cafernandezlo/dock-tools) — Carlos Fernández-Lozano, UDC
+- **Autor:** Iker Seoane Currás
+- **Director del TFG:** Carlos Fernández Lozano
+- **Institución:** Facultade de Informática, Universidade da Coruña
+- **Motor de docking:** [AutoDock Vina](https://vina.scripps.edu/) (Scripps Research), dentro de la imagen Docker [`cafernandezlo/dock-tools`](https://hub.docker.com/r/cafernandezlo/dock-tools)
+- **Visualización:** [3Dmol.js](https://3dmol.csb.pitt.edu/) · **Quimioinformática:** [RDKit](https://www.rdkit.org/)
 
 ---
 
 <a name="english"></a>
-## 🇬🇧 English
+## English
 
-### What is RePo-SUDOE-AI?
+### What it is
 
-RePo-SUDOE-AI is a web platform for performing **molecular docking** (protein-ligand binding simulation) experiments, integrating [AutoDock Vina](https://vina.scripps.edu/) with AI language models to assist researchers in interpreting docking results.
+RePo-SUDOE-AI is a web platform for running **molecular docking** experiments (protein–ligand binding prediction) from the browser, with no specialised software or manual file preparation. It targets **drug repurposing** and was built to make docking accessible to biomedical researchers in the SUDOE collaboration.
 
-Developed as a Final Degree Project (TFG) within the SUDOE project framework, the system allows researchers and students to:
+It is the Bachelor's thesis *"Development of an automated system for molecular docking from natural language using OpenAI API"* (BSc in Computer Engineering, University of A Coruña, February 2026).
 
-- Upload receptor (protein) and ligand files in `.pdbqt` / `.pdb` / `.sdf` format
-- Run molecular docking simulations using AutoDock Vina (containerized in Docker)
-- Query results via AI chat assistant (OpenAI, Anthropic, Google, or local Ollama)
-- Visualize molecular structures in 3D directly in the browser
-- Explore a built-in database of anticancer drugs and gene targets
+> **Version 2.** The repository also contains a post-thesis modernisation (multi-provider AI, asynchronous jobs, WebSockets, Ollama, CI). Those parts are marked **v2** below. They are not part of what the thesis describes and evaluates.
 
-### Quick Start
+### Features
+
+- **Conversational mode.** Natural-language requests and questions, multi-stage intent classification, fuzzy matching against the local drug/gene database (70% threshold), automatic RCSB PDB download with caching, RDKit 3D ligand generation from SMILES, and automatic docking box.
+- **Manual mode.** Drag-and-drop upload of your own receptor/ligand files (up to 50 MB), full control of AutoDock Vina parameters, and 3D preview before running.
+- **Results.** AutoDock Vina runs in a short-lived Docker container per job. Affinity and RMSD are parsed per pose. The 3Dmol.js viewer supports pose switching and experiment history, and input/output files can be downloaded.
+- **Accounts.** Email verification plus manual administrator approval, per-user chat history, English/Spanish UI, and light/dark mode.
+- **v2.** Per-user AI provider (OpenAI, Anthropic, Google Gemini, or local Ollama) with the API key encrypted at rest. Chat-launched docking runs as Celery jobs, with WebSocket progress and polling as a fallback. GitHub Actions CI.
+
+### Quick start
 
 ```bash
 git clone https://github.com/isecu33/RePo-SUDOE-AI.git
 cd RePo-SUDOE-AI
-cp .env.example .env   # fill in your API key and DB credentials
+cp .env.example .env        # set SECRET_KEY, FIELD_ENCRYPTION_KEY, DB_PASSWORD (+ optional OPENAI_API_KEY)
 cd frontend && npm install && npm run build && cd ..
-docker compose up -d
-docker compose exec web python manage.py migrate
+docker pull cafernandezlo/dock-tools:v1.0
+docker compose up -d --build
 docker compose exec web python manage.py createsuperuser
-# → open http://localhost:8000
+# → http://localhost:8000
 ```
 
-### Ollama (local AI, optional)
+Migrations run automatically when the `web` container starts. Add `--profile production` to also start the Nginx reverse proxy. For local AI, run `docker exec repo-sudoe-ollama ollama pull llama3.1:8b` and pick `ollama` at `/accounts/settings/`.
 
-The project includes a Docker `ollama` service (`docker-compose.yml`) for running AI models locally — no API key or usage cost required.
+### Credits
 
-1. Start the service (included in `docker compose up`):
-   ```bash
-   docker compose up -d ollama
-   ```
-2. Download a model (only once; stored in the `ollama_models` volume):
-   ```bash
-   docker exec repo-sudoe-ollama ollama pull llama3.1:8b
-   ```
-3. In your user profile (`/accounts/profile/` or equivalent), select `ollama` as the AI provider — no API key needed.
-4. If you run the backend (`web`/`celery_worker`) OUTSIDE Docker (native dev environment), change `OLLAMA_BASE_URL` in your `.env` to `http://localhost:11434`.
-
-Recommended models:
-
-| Model | Approx. size | Quality | Speed | Recommended use |
-|-------|-------------|---------|-------|-----------------|
-| `llama3.2:3b` | ~2 GB | ★★★☆☆ | Very fast | Development / testing |
-| `llama3.1:8b` | ~5 GB | ★★★★☆ | Fast | General use (default) |
-| `qwen2.5:7b` | ~5 GB | ★★★★☆ | Fast | Scientific analysis |
-| `mistral:7b` | ~4 GB | ★★★★☆ | Fast | Code + analysis |
-| `llama3.1:70b` | ~40 GB | ★★★★★ | Slow (GPU required) | Production with GPU |
-
-To use a model other than the default, download it with `docker exec repo-sudoe-ollama ollama pull <model>` and set it as `OLLAMA_MODEL` in `.env`.
-
+Author: **Iker Seoane Currás** · Supervisor: **Carlos Fernández Lozano** · University of A Coruña.
 
 ### License
 
